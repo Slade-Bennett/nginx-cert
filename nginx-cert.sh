@@ -3,7 +3,7 @@
 # nginx-cert
 # Puts home lab services behind Nginx with HTTPS, using certificates signed by
 # your own certificate authority (CA)
-# https://github.com/Slade-Bennett/Nginx-Cert-Provisioner
+# https://github.com/Slade-Bennett/nginx-cert
 # =============================================================================
 set -uo pipefail
 
