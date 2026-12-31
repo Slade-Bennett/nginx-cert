@@ -1,0 +1,39 @@
+#!/bin/bash
+# Fake `nginx` for the tests. Reads the site files in NGINX_CERT_ROOT and makes
+# the same complaints as the real one, without needing root or ports.
+#   MOCK_NGINX_VERSION     version to report (default 1.26.3)
+#   MOCK_NGINX_NO_INCLUDE  set to act like an nginx.conf without sites-enabled
+#   MOCK_NGINX_STOPPED     set to act like Nginx is not running
+
+D="$NGINX_CERT_ROOT/etc/nginx"
+echo "nginx $*" >> "$NGINX_CERT_ROOT/calls"
+
+case "$1" in
+    -v)
+        echo "nginx version: nginx/${MOCK_NGINX_VERSION:-1.26.3}" >&2
+        ;;
+    -s)
+        [[ -z "${MOCK_NGINX_STOPPED:-}" ]] || { echo 'nginx: [error] invalid PID number ""' >&2; exit 1; }
+        ;;
+    -T)
+        echo "# configuration file $D/nginx.conf:"
+        [[ -z "${MOCK_NGINX_NO_INCLUDE:-}" ]] || exit 0
+        declare -A seen
+        for file in "$D"/sites-enabled/*; do
+            [[ -e "$file" || -L "$file" ]] || continue
+            if [[ ! -e "$file" ]] || grep -q BROKEN "$file"; then
+                echo "nginx: [emerg] something is wrong in $file:1" >&2
+                exit 1
+            fi
+            while read -r path; do
+                [[ -s "$path" ]] || { echo "nginx: [emerg] cannot load certificate \"$path\"" >&2; exit 1; }
+            done < <(sed -nE 's/^ *ssl_certificate(_key)? +(.*);/\2/p' "$file")
+            for name in $(sed -nE 's/^ *server_name +(.*);/\1/p' "$file" | tr ' ' '\n' | sort -u); do
+                [[ -z "${seen[$name]:-}" ]] || echo "nginx: [warn] conflicting server name \"$name\" on 0.0.0.0:80, ignored" >&2
+                seen[$name]=1
+            done
+            echo "# configuration file $file:"
+            cat "$file"
+        done
+        ;;
+esac

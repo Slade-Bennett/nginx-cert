@@ -1,0 +1,17 @@
+#!/bin/bash
+# Fake `systemctl` for the tests. Remembers whether the timer is on, and logs
+# every call.
+#   MOCK_SYSTEMCTL_FAIL   set to a call (such as "reload nginx") to make it fail
+
+echo "systemctl $*" >> "$NGINX_CERT_ROOT/calls"
+[[ -n "${MOCK_SYSTEMCTL_FAIL:-}" && "$*" == *"$MOCK_SYSTEMCTL_FAIL"* ]] && exit 1
+
+case "$1 $*" in
+    is-active*nginx) [[ -z "${MOCK_NGINX_STOPPED:-}" ]] ;;
+    is-active*)      [[ -e "$NGINX_CERT_ROOT/timer-on" ]] ;;
+    restart*)        touch "$NGINX_CERT_ROOT/timer-on" ;;
+    disable*)        rm -f "$NGINX_CERT_ROOT/timer-on" ;;
+    show*Next*)      echo "Fri 2027-01-01 00:31:07 CST" ;;
+    show*Result*)    echo "success" ;;
+    *)               exit 0 ;;
+esac
