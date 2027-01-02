@@ -5,6 +5,7 @@
 <p align="center">
   <a href="nginx-cert.sh"><img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FSlade-Bennett%2Fnginx-cert%2Fmain%2Fnginx-cert.sh&search=%5EVERSION%3D%22(%5B0-9.%5D%2B)%22&replace=%241&flags=m&label=version&labelColor=2b3034&color=237a3a" alt="Current version"></a>
   <img src="https://img.shields.io/badge/for-Nginx%20%7C%20OpenSSL-237a3a?labelColor=2b3034" alt="For Nginx and OpenSSL">
+  <a href="https://github.com/Slade-Bennett/nginx-cert/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Slade-Bennett/nginx-cert/tests.yml?branch=main&label=tests&labelColor=2b3034" alt="Tests status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Slade-Bennett/nginx-cert?labelColor=2b3034&color=237a3a" alt="License"></a>
 </p>
 
@@ -218,4 +219,4 @@ shellcheck nginx-cert.sh tests/mocks/*
 bats tests/
 ```
 
-The `Jenkinsfile` runs the same checks.
+GitHub Actions runs the same checks on every push, and the `Jenkinsfile` runs them in my home lab.
